@@ -4,30 +4,22 @@ const sleep = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 export class Worker {
-  constructor(private queue: Queue) {}
+  constructor(private queue: Queue, private name: string) {}
 
   async start(): Promise<void> {
-    console.log("👷 worker started");
+    console.log(`👷 worker ${this.name} started, waiting for jobs...`);
 
     while (true) {
-      const job = this.queue.next();
-
-      if (!job) {
-        console.log("💤 nothing to do...");
-        await sleep(1000);
-        continue;
-      }
-
+      const job = await this.queue.waitForNext();
       await this.process(job);
-      
+      console.log(`   remaining: ${await this.queue.size()}`);
     }
   }
 
   private async process(job: Job): Promise<void> {
     const shortId = job.id.slice(0, 8);
-    console.log(`▶ started  ${job.type} (${shortId})`);
+    console.log(`▶ [${this.name}] started  ${job.type} (${shortId})`);
     await sleep(500);
-    console.log(`✔ finished ${job.type} (${shortId})`);
-    console.log(`Remaining ${this.queue.size()}`);
+    console.log(`✔ [${this.name}] finished ${job.type} (${shortId})`);
   }
 }

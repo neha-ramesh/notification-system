@@ -14,5 +14,8 @@
     "tsc": "^2.0.4",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "redis": "^6.4.0"
   }
 }
